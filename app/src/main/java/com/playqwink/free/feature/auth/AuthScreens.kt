@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,15 +123,27 @@ fun AuthLandingScreen(
                 .navigationBarsPadding()
                 .padding(24.dp)
         ) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                AsyncImage(
-                    model = config.branding.appLogoUrl.ifBlank { R.mipmap.ic_launcher },
-                    contentDescription = config.branding.appName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(100.dp).clip(QwinkShapes.Card)
-                )
+                if (config.branding.appLogoUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = config.branding.appLogoUrl,
+                        contentDescription = config.branding.appName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(92.dp).clip(QwinkShapes.Card)
+                    )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(92.dp)
+                            .clip(QwinkShapes.Card)
+                            .background(colors.ink)
+                    ) {
+                        Icon(QwinkIcons.Coin, contentDescription = null, tint = colors.primary, modifier = Modifier.size(48.dp))
+                    }
+                }
                 Spacer(Modifier.height(18.dp))
                 Text(
                     text = config.branding.appName,
@@ -175,60 +186,15 @@ fun AuthLandingScreen(
                 )
 
                 Spacer(Modifier.height(14.dp))
-
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    QwinkCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = onForgotPassword
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = QwinkIcons.Lock,
-                                contentDescription = "Forgot Password",
-                                tint = colors.textPrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = "Forgot Password",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    TextButton(onClick = onForgotPassword) {
+                        Text("Forgot password?", color = colors.textSecondary)
                     }
-
-                    QwinkCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = onContactSupport
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = QwinkIcons.Support,
-                                contentDescription = "Contact Support",
-                                tint = colors.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = "Contact Support",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.primary,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    TextButton(onClick = onContactSupport) {
+                        Text("Contact Support", color = colors.primary, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
