@@ -29,6 +29,12 @@ import com.playqwink.free.core.designsystem.QwinkTheme
 import com.playqwink.free.core.ui.ChipStatus
 import com.playqwink.free.core.ui.ConfirmDialog
 import com.playqwink.free.core.ui.EmptyStateView
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import com.playqwink.free.core.ui.InfoPanel
+import com.playqwink.free.core.ui.QwinkBottomSheet
 import com.playqwink.free.core.ui.QwinkIcons
 import com.playqwink.free.core.ui.QwinkListItemCard
 import com.playqwink.free.core.ui.QwinkSegmentedTabs
@@ -77,6 +83,7 @@ fun GlobalHistoryScreen(
     var typeTab by remember { mutableIntStateOf(0) }
     var rangeTab by remember { mutableIntStateOf(0) }
     var showCleanDialog by remember { mutableStateOf(false) }
+    var selectedEntry by remember { mutableStateOf<LedgerEntry?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { snackbarHostState.showSnackbar(it) }
@@ -132,8 +139,10 @@ fun GlobalHistoryScreen(
                             title = item.title,
                             subtitle = DateTimeUtils.formatFull(item.timestamp),
                             valueText = "${if (credit) "+" else "-"}${CompactFormat.coins(item.amount)}",
+                            valueColor = if (credit) colors.success else colors.error,
                             statusLabel = item.category.replaceFirstChar { it.uppercase() },
-                            status = if (credit) ChipStatus.SUCCESS else ChipStatus.INFO
+                            status = if (credit) ChipStatus.SUCCESS else ChipStatus.INFO,
+                            onClick = { selectedEntry = item }
                         )
                     }
                 }
@@ -154,5 +163,22 @@ fun GlobalHistoryScreen(
             },
             onDismiss = { showCleanDialog = false }
         )
+    }
+
+    selectedEntry?.let { entry ->
+        QwinkBottomSheet(onDismiss = { selectedEntry = null }) {
+            Text("Transaction Details", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+            InfoPanel(
+                rows = listOf(
+                    "Title" to entry.title,
+                    "Type" to entry.type.replaceFirstChar { it.uppercase() },
+                    "Category" to entry.category.replaceFirstChar { it.uppercase() },
+                    "Amount" to "${if (entry.type == "credit") "+" else "-"}${CompactFormat.coinsExact(entry.amount)} Coins",
+                    "Date & Time" to DateTimeUtils.formatFull(entry.timestamp),
+                    "Note" to entry.note.ifBlank { "-" }
+                )
+            )
+        }
     }
 }

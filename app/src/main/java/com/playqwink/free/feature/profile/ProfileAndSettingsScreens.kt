@@ -57,6 +57,7 @@ import com.playqwink.free.core.ui.QwinkSegmentedTabs
 import com.playqwink.free.core.ui.QwinkTextField
 import com.playqwink.free.core.ui.QwinkToggle
 import com.playqwink.free.core.ui.QwinkTopHeader
+import com.playqwink.free.core.ui.StatTile
 import com.playqwink.free.data.model.AppConfigState
 import com.playqwink.free.data.model.UserAccount
 import com.playqwink.free.data.repository.AuthRepository
@@ -150,15 +151,18 @@ fun ProfileScreen(
             item {
                 val stats = user?.stats
                 val balance = user?.balance ?: 0L
-                InfoPanel(
-                    rows = listOf(
-                        "Total Earned" to CompactFormat.coins(stats?.totalEarned ?: 0L),
-                        "Current Balance" to "${CompactFormat.coins(balance)} (${CompactFormat.inr(balance, config.economics.coinsPerInr)})",
-                        "Total Withdrawn" to CompactFormat.coins(stats?.totalWithdrawn ?: 0L),
-                        "Total Referrals" to (stats?.totalReferrals ?: 0L).toString(),
-                        "Completed Offers" to (stats?.completedOffers ?: 0L).toString()
-                    )
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        StatTile("Earned", CompactFormat.coins(stats?.totalEarned ?: 0L), QwinkIcons.Coin, Modifier.weight(1f), colors.success)
+                        StatTile("Balance", CompactFormat.coins(balance), QwinkIcons.Wallet, Modifier.weight(1f), colors.primary)
+                        StatTile("Value", CompactFormat.inr(balance, config.economics.coinsPerInr), QwinkIcons.Bank, Modifier.weight(1f), colors.info)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        StatTile("Withdrawn", CompactFormat.coins(stats?.totalWithdrawn ?: 0L), QwinkIcons.History, Modifier.weight(1f), colors.inProgress)
+                        StatTile("Referrals", (stats?.totalReferrals ?: 0L).toString(), QwinkIcons.Refer, Modifier.weight(1f), colors.pending)
+                        StatTile("Offers", (stats?.completedOffers ?: 0L).toString(), QwinkIcons.TaskDone, Modifier.weight(1f), colors.success)
+                    }
+                }
             }
 
             item {

@@ -34,7 +34,7 @@ data class QwinkColors(
 
 fun lightQwinkColors(accent: AccentChoice = AccentChoice.CORAL): QwinkColors {
     val (p, pDark) = when (accent) {
-        AccentChoice.CORAL -> Color(0xFFFF4B4B) to Color(0xFFD93434)
+        AccentChoice.CORAL -> Color(0xFFF04450) to Color(0xFFD62E3B)
         AccentChoice.INDIGO -> Color(0xFF4F46E5) to Color(0xFF3730A3)
         AccentChoice.EMERALD -> Color(0xFF10B981) to Color(0xFF047857)
         AccentChoice.AMBER -> Color(0xFFF59E0B) to Color(0xFFD97706)
@@ -45,12 +45,12 @@ fun lightQwinkColors(accent: AccentChoice = AccentChoice.CORAL): QwinkColors {
         onPrimary = Color.White,
         background = Color(0xFFFFFFFF),
         surface = Color(0xFFFFFFFF),
-        surfaceVariant = Color(0xFFF3F3F4),
-        ink = Color(0xFF0B0B0C),
+        surfaceVariant = Color(0xFFF5F6F8),
+        ink = Color(0xFF0E0F12),
         onInk = Color(0xFFFFFFFF),
-        textPrimary = Color(0xFF111113),
+        textPrimary = Color(0xFF121317),
         textSecondary = Color(0xFF6B7280),
-        outline = Color(0xFFE5E7EB),
+        outline = Color(0xFFE6E8EC),
         pending = Color(0xFF7C3AED),
         pendingContainer = Color(0xFFEDE9FE),
         inProgress = Color(0xFFD97706),
@@ -68,7 +68,7 @@ fun lightQwinkColors(accent: AccentChoice = AccentChoice.CORAL): QwinkColors {
 
 fun darkQwinkColors(accent: AccentChoice = AccentChoice.CORAL): QwinkColors {
     val (p, pDark) = when (accent) {
-        AccentChoice.CORAL -> Color(0xFFFF5A5A) to Color(0xFFE03B3B)
+        AccentChoice.CORAL -> Color(0xFFF25560) to Color(0xFFD62E3B)
         AccentChoice.INDIGO -> Color(0xFF6366F1) to Color(0xFF4F46E5)
         AccentChoice.EMERALD -> Color(0xFF34D399) to Color(0xFF10B981)
         AccentChoice.AMBER -> Color(0xFFFBBF24) to Color(0xFFF59E0B)
@@ -77,14 +77,14 @@ fun darkQwinkColors(accent: AccentChoice = AccentChoice.CORAL): QwinkColors {
         primary = p,
         primaryDark = pDark,
         onPrimary = Color.White,
-        background = Color(0xFF0B0B0C),
-        surface = Color(0xFF141416),
-        surfaceVariant = Color(0xFF1E1E22),
-        ink = Color(0xFF18181B),
+        background = Color(0xFF0B0C0E),
+        surface = Color(0xFF141519),
+        surfaceVariant = Color(0xFF1D1F25),
+        ink = Color(0xFF17181E),
         onInk = Color(0xFFFFFFFF),
         textPrimary = Color(0xFFF9FAFB),
         textSecondary = Color(0xFF9CA3AF),
-        outline = Color(0xFF2A2A30),
+        outline = Color(0xFF2B2D36),
         pending = Color(0xFFA78BFA),
         pendingContainer = Color(0xFF2E1065),
         inProgress = Color(0xFFFBBF24),

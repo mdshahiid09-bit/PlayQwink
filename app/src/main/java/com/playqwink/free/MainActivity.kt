@@ -14,6 +14,17 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Column
+import com.playqwink.free.core.ui.QwinkCard
+import com.playqwink.free.core.common.CompactFormat
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -116,7 +127,9 @@ class MainActivity : ComponentActivity() {
                 densityMode = appState.settings.densityMode,
                 animationsEnabled = appState.settings.animationsEnabled
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    OfflineBanner(visible = appState.isOffline)
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         appState.config.maintenance.enabled -> {
                             MaintenanceScreen(config = appState.config)
@@ -148,7 +161,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    OfflineBanner(visible = appState.isOffline)
+                    }
                 }
             }
         }
@@ -197,7 +210,29 @@ private fun PlayQwinkRootNav(
         drawerContent = {
             ModalDrawerSheet {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(config.branding.appName, style = MaterialTheme.typography.headlineSmall, color = QwinkTheme.colors.primary)
+                    QwinkCard(containerColor = QwinkTheme.colors.ink, contentPadding = 14.dp) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AsyncImage(
+                                model = appState.user?.profile?.photoUrl?.takeIf { it.isNotBlank() } ?: R.mipmap.ic_launcher,
+                                contentDescription = config.branding.appName,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(44.dp).clip(CircleShape)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = appState.user?.profile?.name?.ifBlank { config.branding.appName } ?: config.branding.appName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = QwinkTheme.colors.onInk
+                                )
+                                Text(
+                                    text = "${CompactFormat.coins(appState.user?.balance ?: 0L)} Coins",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = QwinkTheme.colors.primary
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     val drawerItems = listOf(
                         Triple("Global History", QwinkIcons.History, Routes.GLOBAL_HISTORY),
@@ -293,6 +328,7 @@ private fun PlayQwinkRootNav(
                         config = config,
                         onOpenDrawer = { scope.launch { drawerState.open() } },
                         onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                        onOpenWithdraw = { navController.navigate(Routes.WITHDRAW) },
                         onOpenOffer = { navController.navigate(Routes.offerDetail(it)) },
                         onOpenAllOffers = { navController.navigate(Routes.OFFERS) },
                         onOpenQuiz = { navController.navigate(Routes.QUIZ_CATEGORIES) },

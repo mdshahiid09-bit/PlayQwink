@@ -54,8 +54,9 @@ class AppGateViewModel @Inject constructor(
         configRepo.observeConfig(),
         userRepo.observeCurrentUser(),
         prefs.state,
-        _dismissedOptionalUpdate
-    ) { config, user, settings, dismissed ->
+        _dismissedOptionalUpdate,
+        antiCheat.observeOnlineStatus()
+    ) { config, user, settings, dismissed, isOnline ->
         val updateAvailable = config.update.latestVersionCode > BuildConfig.VERSION_CODE &&
             config.update.apkUrl.isNotBlank()
         val showUpdate = updateAvailable && (config.update.forceUpdate || !dismissed)
@@ -64,7 +65,7 @@ class AppGateViewModel @Inject constructor(
             user = user,
             settings = settings,
             isSignedIn = auth.currentUser != null,
-            isOffline = !antiCheat.isOnline(),
+            isOffline = !isOnline,
             needsUpdate = showUpdate,
             forceUpdate = config.update.forceUpdate
         )

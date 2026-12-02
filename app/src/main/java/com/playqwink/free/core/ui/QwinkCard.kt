@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.playqwink.free.core.designsystem.QwinkShapes
@@ -54,7 +55,7 @@ fun StatusChip(
         modifier = modifier
             .clip(QwinkShapes.Pill)
             .background(bg)
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
         Text(
             text = label,
@@ -71,20 +72,25 @@ fun StatusChip(
 fun QwinkCard(
     modifier: Modifier = Modifier,
     containerColor: Color = QwinkTheme.colors.surfaceVariant,
+    contentPadding: Dp = QwinkTheme.dimens.cardPadding,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = QwinkTheme.colors
-    val dimens = QwinkTheme.dimens
-    val cardMod = if (onClick != null) modifier.fillMaxWidth().clip(QwinkShapes.Card).clickable(onClick = onClick) else modifier.fillMaxWidth()
+    val cardMod = if (onClick != null) {
+        modifier.fillMaxWidth().clip(QwinkShapes.Card).clickable(onClick = onClick)
+    } else {
+        modifier.fillMaxWidth()
+    }
     Surface(
         color = containerColor,
         shape = QwinkShapes.Card,
-        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.55f)),
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.65f)),
         modifier = cardMod
     ) {
         Column(
-            modifier = Modifier.padding(dimens.cardPadding),
+            modifier = Modifier.padding(contentPadding),
             content = content
         )
     }
@@ -104,11 +110,12 @@ fun QwinkListItemCard(
     imageUrl: String? = null,
     fallbackIcon: ImageVector = QwinkIcons.Coin,
     badgeText: String? = null,
+    valueColor: Color = QwinkTheme.colors.primary,
     onClick: (() -> Unit)? = null,
     trailingAction: (@Composable () -> Unit)? = null
 ) {
     val colors = QwinkTheme.colors
-    QwinkCard(onClick = onClick) {
+    QwinkCard(contentPadding = 12.dp, onClick = onClick) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
@@ -116,7 +123,7 @@ fun QwinkListItemCard(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(42.dp)
                     .clip(QwinkShapes.IconTile)
                     .background(colors.surface)
             ) {
@@ -125,24 +132,28 @@ fun QwinkListItemCard(
                         model = imageUrl,
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(48.dp).clip(QwinkShapes.IconTile)
+                        modifier = Modifier.size(42.dp).clip(QwinkShapes.IconTile)
                     )
                 } else {
                     Icon(
                         imageVector = fallbackIcon,
                         contentDescription = title,
                         tint = colors.primary,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -156,7 +167,7 @@ fun QwinkListItemCard(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -164,19 +175,19 @@ fun QwinkListItemCard(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = valueText,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.primary,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = valueColor,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 StatusChip(label = statusLabel, status = status)
             }
         }
 
         if (!leftFooterLabel.isNullOrBlank() || !rightFooterLabel.isNullOrBlank() || trailingAction != null) {
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = colors.outline)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = colors.outline.copy(alpha = 0.7f))
+            Spacer(Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -184,13 +195,13 @@ fun QwinkListItemCard(
                 if (!leftFooterLabel.isNullOrBlank()) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(leftFooterLabel, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-                        Text(leftFooterValue.orEmpty(), style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
+                        Text(leftFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (!rightFooterLabel.isNullOrBlank()) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(rightFooterLabel, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-                        Text(rightFooterValue.orEmpty(), style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
+                        Text(rightFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (trailingAction != null) {
@@ -207,25 +218,26 @@ fun InfoPanel(
     modifier: Modifier = Modifier
 ) {
     val colors = QwinkTheme.colors
-    QwinkCard(modifier = modifier) {
+    QwinkCard(modifier = modifier, contentPadding = 12.dp) {
         rows.forEachIndexed { index, (label, value) ->
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
             ) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-                Spacer(Modifier.width(12.dp))
+                Text(label, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Spacer(Modifier.width(10.dp))
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (index < rows.lastIndex) {
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.55f))
             }
         }
     }
@@ -236,23 +248,37 @@ fun StatTile(
     label: String,
     value: String,
     icon: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accentColor: Color = QwinkTheme.colors.primary
 ) {
     val colors = QwinkTheme.colors
-    QwinkCard(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    QwinkCard(modifier = modifier, contentPadding = 11.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(28.dp)
                     .clip(QwinkShapes.IconTile)
-                    .background(colors.primary.copy(alpha = 0.12f))
+                    .background(accentColor.copy(alpha = 0.12f))
             ) {
-                Icon(icon, contentDescription = label, tint = colors.primary, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = label, tint = accentColor, modifier = Modifier.size(15.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Spacer(Modifier.height(10.dp))
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

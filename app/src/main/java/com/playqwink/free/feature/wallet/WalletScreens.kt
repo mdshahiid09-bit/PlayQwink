@@ -43,7 +43,9 @@ import com.playqwink.free.core.ui.ConfirmDialog
 import com.playqwink.free.core.ui.CountUpCoinText
 import com.playqwink.free.core.ui.EmptyStateView
 import com.playqwink.free.core.ui.InfoPanel
+import com.playqwink.free.core.ui.QwinkBottomSheet
 import com.playqwink.free.core.ui.QwinkCard
+import com.playqwink.free.core.ui.StatTile
 import com.playqwink.free.core.ui.QwinkIcons
 import com.playqwink.free.core.ui.QwinkListItemCard
 import com.playqwink.free.core.ui.QwinkSegmentedTabs
@@ -202,8 +204,27 @@ fun WalletScreen(
             }
 
             item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    StatTile(
+                        label = "Total Earned",
+                        value = CompactFormat.coins(state.user?.stats?.totalEarned ?: 0L),
+                        icon = QwinkIcons.Coin,
+                        accentColor = colors.success,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatTile(
+                        label = "Withdrawn",
+                        value = CompactFormat.coins(state.user?.stats?.totalWithdrawn ?: 0L),
+                        icon = QwinkIcons.Wallet,
+                        accentColor = colors.info,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            item {
                 Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text("Recent Withdrawals", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+                    Text("Recent Withdrawals", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary, fontWeight = FontWeight.Bold)
                     TextButton(onClick = onOpenHistory) {
                         Text("See All", color = colors.primary)
                     }
@@ -441,13 +462,15 @@ fun WithdrawalHistoryScreen(
     val colors = QwinkTheme.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("All", "Pending", "Approved", "Rejected")
+    var selectedReq by remember { mutableStateOf<WithdrawalRequest?>(null) }
+    val tabs = listOf("All", "Pending", "Approved", "Paid", "Rejected")
 
     val filtered = state.withdrawals.filter {
         when (tab) {
-            1 -> it.status == "pending"
-            2 -> it.status == "approved"
-            3 -> it.status == "rejected"
+            1 -> it.status.equals("pending", true)
+            2 -> it.status.equals("approved", true)
+            3 -> it.status.equals("paid", true)
+            4 -> it.status.equals("rejected", true)
             else -> true
         }
     }
@@ -455,7 +478,7 @@ fun WithdrawalHistoryScreen(
     Scaffold(
         containerColor = colors.background,
         topBar = {
-            QwinkTopHeader(title = "Withdrawal History", onLeadingClick = onBack)
+            QwinkTopHeader(title = "Withdrawal History", subtitle = "Track all payout requests", onLeadingClick = onBack)
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -464,33 +487,53 @@ fun WithdrawalHistoryScreen(
                 selectedIndex = tab,
                 onSelect = { tab = it },
                 scrollable = true,
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.padding(14.dp)
             )
             if (filtered.isEmpty()) {
                 EmptyStateView("No Records", "No withdrawals match this filter.", QwinkIcons.Wallet, modifier = Modifier.fillMaxSize())
             } else {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(filtered, key = { it.id }) { req ->
                         QwinkListItemCard(
                             title = "${req.method} • ${req.maskedDestination}",
-                            subtitle = if (req.status == "rejected" && req.rejectionReason.isNotBlank()) {
+                            subtitle = if (req.status.equals("rejected", true) && req.rejectionReason.isNotBlank()) {
                                 "Rejected: ${req.rejectionReason}"
                             } else DateTimeUtils.formatFull(req.createdAt),
                             valueText = CompactFormat.inrAmount(req.inrAmount),
                             statusLabel = req.status.replaceFirstChar { it.uppercase() },
-                            status = when (req.status) {
-                                "approved" -> ChipStatus.SUCCESS
+                            status = when (req.status.lowercase()) {
+                                "approved", "paid" -> ChipStatus.SUCCESS
                                 "rejected" -> ChipStatus.FAILED
                                 else -> ChipStatus.PENDING
                             },
                             leftFooterLabel = "Coins",
                             leftFooterValue = CompactFormat.coinsExact(req.coins),
-                            rightFooterLabel = "Ref",
-                            rightFooterValue = req.utrNote.ifBlank { "-" }
+                            rightFooterLabel = "UTR / Ref",
+                            rightFooterValue = req.utrNote.ifBlank { "-" },
+                            onClick = { selectedReq = req }
                         )
                     }
                 }
             }
+        }
+    }
+
+    selectedReq?.let { req ->
+        QwinkBottomSheet(onDismiss = { selectedReq = null }) {
+            Text("Withdrawal Details", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+            InfoPanel(
+                rows = buildList {
+                    add("Status" to req.status.replaceFirstChar { it.uppercase() })
+                    add("Method" to req.method)
+                    add("Destination" to req.maskedDestination)
+                    add("Coins" to CompactFormat.coinsExact(req.coins))
+                    add("Amount (INR)" to CompactFormat.inrAmount(req.inrAmount))
+                    add("Requested On" to DateTimeUtils.formatFull(req.createdAt))
+                    if (req.utrNote.isNotBlank()) add("UTR / Reference" to req.utrNote)
+                    if (req.rejectionReason.isNotBlank()) add("Rejection Reason" to req.rejectionReason)
+                }
+            )
         }
     }
 }

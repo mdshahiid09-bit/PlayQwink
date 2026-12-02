@@ -80,6 +80,7 @@ fun OffersScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
     var deleteOfferId by remember { mutableStateOf<String?>(null) }
+    var sortHighReward by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { snackbarHostState.showSnackbar(it) }
@@ -100,6 +101,13 @@ fun OffersScreen(
             )
             Box(modifier = Modifier.fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.TopEnd) {
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(if (sortHighReward) "Sort: Default Order" else "Sort: Highest Reward") },
+                        onClick = {
+                            sortHighReward = !sortHighReward
+                            menuExpanded = false
+                        }
+                    )
                     tabs.forEachIndexed { idx, label ->
                         DropdownMenuItem(
                             text = { Text(label) },
@@ -130,7 +138,7 @@ fun OffersScreen(
                         val available = state.allOffers.filter { offer ->
                             val u = state.userOffers[offer.id]
                             u == null || u.status == "rejected"
-                        }
+                        }.let { list -> if (sortHighReward) list.sortedByDescending { it.rewardCoins } else list }
                         if (available.isEmpty()) {
                             EmptyStateView("No Available Offers", "Check back soon for new app tasks.", QwinkIcons.Offers, modifier = Modifier.fillMaxSize())
                         } else {

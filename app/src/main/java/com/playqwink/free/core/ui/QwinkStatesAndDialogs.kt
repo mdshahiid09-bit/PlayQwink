@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
@@ -169,6 +170,7 @@ fun OfflineBanner(visible: Boolean) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.error)
+                .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Icon(QwinkIcons.Offline, contentDescription = "Offline", tint = Color.White, modifier = Modifier.size(16.dp))
