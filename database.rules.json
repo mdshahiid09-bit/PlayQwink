@@ -1,0 +1,187 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "adminWhitelist": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com')"
+    },
+
+    "config": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+    },
+
+    "users": {
+      ".indexOn": ["referralCode", "createdAt", "blocked", "flagged"],
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true || query.orderByChild == 'referralCode')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('users').child($uid).child('blocked').val() !== true) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        "blocked": {
+          ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        },
+        "balance": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() ? newData.val() <= 10000 : newData.val() - data.val() <= 100000)"
+        }
+      }
+    },
+
+    "ledger": {
+      "$uid": {
+        ".indexOn": ["timestamp", "category", "type"],
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        "$entryId": {
+          ".write": "auth != null && ((auth.uid === $uid && root.child('users').child($uid).child('blocked').val() !== true && (!newData.exists() || !data.exists())) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "offers": {
+      ".indexOn": ["order", "published", "enabled"],
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+    },
+
+    "userOffers": {
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      "$uid": {
+        ".indexOn": ["status", "startedAt"],
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('users').child($uid).child('blocked').val() !== true) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "additionalProgress": {
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('users').child($uid).child('blocked').val() !== true) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "quiz": {
+      "categories": {
+        ".indexOn": ["order", "enabled"],
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      },
+      "questions": {
+        "$categoryId": {
+          ".indexOn": ["order", "enabled"],
+          ".read": "auth != null",
+          ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "quizProgress": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        "$questionId": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('users').child($uid).child('blocked').val() !== true"
+        }
+      }
+    },
+
+    "promoCodes": {
+      ".indexOn": ["createdAt", "active"],
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      "$code": {
+        ".read": "auth != null",
+        "usedCount": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('blocked').val() !== true && newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
+        }
+      }
+    },
+
+    "promoUse": {
+      "$code": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('users').child($uid).child('blocked').val() !== true"
+        }
+      }
+    },
+
+    "referrals": {
+      "$referrerUid": {
+        ".indexOn": ["createdAt"],
+        ".read": "auth != null && (auth.uid === $referrerUid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        "$friendUid": {
+          ".write": "auth != null && ((auth.uid === $friendUid && !data.exists()) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "withdrawals": {
+      ".indexOn": ["uid", "status", "createdAt"],
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true || query.orderByChild == 'uid')",
+      "$id": {
+        ".read": "auth != null && (data.child('uid').val() === auth.uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending' && root.child('users').child(auth.uid).child('blocked').val() !== true) || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "payoutMethods": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "leaderboard": {
+      "$period": {
+        ".indexOn": ["coins", "referrals"],
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "games": {
+      ".indexOn": ["order", "enabled"],
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+    },
+
+    "notifications": {
+      "global": {
+        ".indexOn": ["createdAt"],
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      },
+      "users": {
+        "$uid": {
+          ".indexOn": ["createdAt", "read"],
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+        }
+      }
+    },
+
+    "deletionRequests": {
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "deviceLocks": {
+      "$hash": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+      }
+    },
+
+    "adminLogs": {
+      ".indexOn": ["timestamp"],
+      ".read": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.uid === '7iB7TJMNyINCuLYW16vGK5rNnwq2' || auth.token.email === 'officialshahid156@gmail.com' || root.child('adminWhitelist').child(auth.uid).val() === true)"
+    }
+  }
+}
