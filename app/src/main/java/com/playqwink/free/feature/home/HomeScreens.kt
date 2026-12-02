@@ -89,7 +89,6 @@ fun HomeScreen(
 ) {
     val colors = QwinkTheme.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var searchQuery by remember { mutableStateOf("") }
     var isRefreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(isRefreshing) {
@@ -121,10 +120,7 @@ fun HomeScreen(
                 onLeadingClick = onOpenDrawer,
                 trailingIcon = QwinkIcons.Bell,
                 unreadCount = state.unreadNotifications,
-                onTrailingClick = onOpenNotifications,
-                searchQuery = searchQuery,
-                onSearchChange = { searchQuery = it },
-                searchPlaceholder = "Search offers or actions..."
+                onTrailingClick = onOpenNotifications
             )
         }
     ) { padding ->
@@ -136,9 +132,7 @@ fun HomeScreen(
             if (state.isLoading) {
                 ShimmerListSkeleton(count = 4)
             } else {
-                val filteredOffers = state.featuredOffers.filter {
-                    searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.title.contains(searchQuery, true)
-                }
+                val filteredOffers = state.featuredOffers
                 LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),

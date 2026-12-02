@@ -172,7 +172,7 @@ private fun PlayQwinkRootNav(
     val tabs = remember(config) {
         buildList {
             if (config.features.homeTab) add(QwinkNavTab(Routes.HOME, config.str("tab_home", "Home"), QwinkIcons.Home))
-            if (config.features.offersTab) add(QwinkNavTab(Routes.OFFERS, config.str("tab_offers", "Offers"), QwinkIcons.Offers, isCenterPrimary = true))
+            if (config.features.offersTab) add(QwinkNavTab(Routes.OFFERS, config.str("tab_offers", "Offers"), QwinkIcons.Gift, isCenterPrimary = true))
             if (config.features.gamesTab) add(QwinkNavTab(Routes.GAMES, config.str("tab_games", "Games"), QwinkIcons.Games))
             if (config.features.walletTab) add(QwinkNavTab(Routes.WALLET, config.str("tab_wallet", "Wallet"), QwinkIcons.Wallet))
             if (config.features.profileTab) add(QwinkNavTab(Routes.PROFILE, config.str("tab_profile", "Profile"), QwinkIcons.Profile))
