@@ -198,8 +198,9 @@ fun AuthLandingScreen(
                                 text = "Forgot Password",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                textAlign = TextAlign.Center,
+                                softWrap = true,
+                                maxLines = 2
                             )
                         }
                     }
@@ -224,8 +225,9 @@ fun AuthLandingScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.primary,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                textAlign = TextAlign.Center,
+                                softWrap = true,
+                                maxLines = 2
                             )
                         }
                     }

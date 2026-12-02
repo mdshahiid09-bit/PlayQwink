@@ -107,16 +107,16 @@ fun QwinkTopHeader(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.onInk,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        softWrap = true
                     )
                     if (!subtitle.isNullOrBlank()) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onInk.copy(alpha = 0.72f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2,
+                            softWrap = true
                         )
                     }
                 }

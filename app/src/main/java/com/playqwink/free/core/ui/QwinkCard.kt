@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,7 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -55,15 +56,14 @@ fun StatusChip(
         modifier = modifier
             .clip(QwinkShapes.Pill)
             .background(bg)
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .padding(horizontal = 9.dp, vertical = 4.dp)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = fg,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = false
         )
     }
 }
@@ -117,7 +117,7 @@ fun QwinkListItemCard(
     val colors = QwinkTheme.colors
     QwinkCard(contentPadding = 12.dp, onClick = onClick) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             modifier = Modifier.fillMaxWidth()
         ) {
             Box(
@@ -154,21 +154,19 @@ fun QwinkListItemCard(
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = true,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (!badgeText.isNullOrBlank()) {
                         StatusChip(label = badgeText, status = ChipStatus.FAILED)
                     }
                 }
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    softWrap = true
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -177,9 +175,10 @@ fun QwinkListItemCard(
                     text = valueText,
                     style = MaterialTheme.typography.titleSmall,
                     color = valueColor,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.End
                 )
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(4.dp))
                 StatusChip(label = statusLabel, status = status)
             }
         }
@@ -195,13 +194,13 @@ fun QwinkListItemCard(
                 if (!leftFooterLabel.isNullOrBlank()) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(leftFooterLabel, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-                        Text(leftFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                        Text(leftFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold, softWrap = true)
                     }
                 }
                 if (!rightFooterLabel.isNullOrBlank()) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(rightFooterLabel, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-                        Text(rightFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                        Text(rightFooterValue.orEmpty(), style = MaterialTheme.typography.labelMedium, color = colors.textPrimary, fontWeight = FontWeight.SemiBold, softWrap = true)
                     }
                 }
                 if (trailingAction != null) {
@@ -222,18 +221,24 @@ fun InfoPanel(
         rows.forEachIndexed { index, (label, value) ->
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
             ) {
-                Text(label, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.weight(0.45f)
+                )
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = value,
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.End,
+                    softWrap = true,
+                    modifier = Modifier.weight(0.55f)
                 )
             }
             if (index < rows.lastIndex) {
@@ -252,33 +257,40 @@ fun StatTile(
     accentColor: Color = QwinkTheme.colors.primary
 ) {
     val colors = QwinkTheme.colors
-    QwinkCard(modifier = modifier, contentPadding = 11.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    QwinkCard(
+        modifier = modifier.heightIn(min = 88.dp),
+        contentPadding = 12.dp
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(30.dp)
                     .clip(QwinkShapes.IconTile)
-                    .background(accentColor.copy(alpha = 0.12f))
+                    .background(accentColor.copy(alpha = 0.14f))
             ) {
-                Icon(icon, contentDescription = label, tint = accentColor, modifier = Modifier.size(15.dp))
+                Icon(icon, contentDescription = label, tint = accentColor, modifier = Modifier.size(16.dp))
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true,
+                maxLines = 2,
+                modifier = Modifier.weight(1f)
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = colors.textPrimary,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = true
         )
     }
 }

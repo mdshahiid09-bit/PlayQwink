@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,7 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.playqwink.free.core.designsystem.Motion
 import com.playqwink.free.core.designsystem.QwinkShapes
@@ -76,7 +77,7 @@ fun QwinkBottomBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp)
+                    .heightIn(min = 66.dp).padding(vertical = 6.dp)
                     .padding(horizontal = 6.dp)
             ) {
                 tabs.forEach { tab ->
@@ -130,8 +131,8 @@ fun QwinkBottomBar(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (selected) colors.primary else colors.textSecondary,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                textAlign = TextAlign.Center,
+                                softWrap = true
                             )
                         }
                     } else {
@@ -180,8 +181,8 @@ fun QwinkBottomBar(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = tint,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                textAlign = TextAlign.Center,
+                                softWrap = true
                             )
                         }
                     }

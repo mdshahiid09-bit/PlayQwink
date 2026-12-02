@@ -109,12 +109,12 @@ fun HomeScreen(
 
     val quickActions = remember(config) {
         listOf(
-            QuickActionTileData("Quiz", "Answer & win", QwinkIcons.Quiz, config.features.quiz, onOpenQuiz),
-            QuickActionTileData("Refer", "Invite bonus", QwinkIcons.Refer, config.features.referAndEarn, onOpenRefer),
-            QuickActionTileData("Promo", "Redeem code", QwinkIcons.Promo, config.features.promoCodes, onOpenPromo),
-            QuickActionTileData("Ranks", "Leaderboard", QwinkIcons.Leaderboard, config.features.leaderboard, onOpenLeaderboard),
-            QuickActionTileData("Games", if (config.features.games) "Play & earn" else "Soon", QwinkIcons.Games, true, onOpenGames),
-            QuickActionTileData("History", "All activity", QwinkIcons.History, true, onOpenHistory)
+            QuickActionTileData("Quiz & Earn", "Answer & win", QwinkIcons.Quiz, config.features.quiz, onOpenQuiz),
+            QuickActionTileData("Refer & Earn", "Invite bonus", QwinkIcons.Refer, config.features.referAndEarn, onOpenRefer),
+            QuickActionTileData("Promo Code", "Redeem code", QwinkIcons.Promo, config.features.promoCodes, onOpenPromo),
+            QuickActionTileData("Leaderboard", "Top earners", QwinkIcons.Leaderboard, config.features.leaderboard, onOpenLeaderboard),
+            QuickActionTileData("Play Games", if (config.features.games) "Play & earn" else "Coming soon", QwinkIcons.Games, true, onOpenGames),
+            QuickActionTileData("Global History", "All activity", QwinkIcons.History, true, onOpenHistory)
         )
     }
 
@@ -239,13 +239,13 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(8.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            quickActions.chunked(3).forEach { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            quickActions.chunked(2).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                                     row.forEach { item ->
                                         CompactQuickActionCard(item = item, modifier = Modifier.weight(1f))
                                     }
-                                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                    if (row.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
                         }
@@ -399,16 +399,16 @@ private fun CompactQuickActionCard(
                 color = colors.textPrimary,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true,
+                maxLines = 2
             )
             Text(
                 text = if (item.enabled) item.subtitle else "Disabled",
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true,
+                maxLines = 2
             )
         }
     }
