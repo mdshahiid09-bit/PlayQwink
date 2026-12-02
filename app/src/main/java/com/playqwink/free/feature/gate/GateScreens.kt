@@ -49,6 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.playqwink.free.R
+import com.playqwink.free.core.update.ResolvedUpdateInfo
+import com.playqwink.free.BuildConfig
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.DisposableEffect
 import com.playqwink.free.core.designsystem.Motion
 import com.playqwink.free.core.designsystem.QwinkShapes
 import com.playqwink.free.core.designsystem.QwinkTheme
@@ -324,15 +330,37 @@ fun BlockedScreen(
 
 @Composable
 fun UpdateScreen(
-    config: AppConfigState,
+    updateInfo: ResolvedUpdateInfo,
     downloadState: DownloadState,
     installer: ApkInstaller,
     onStartDownload: () -> Unit,
     onDismissOptional: () -> Unit
 ) {
-    BackHandler(enabled = config.update.forceUpdate) { }
+    BackHandler(enabled = updateInfo.forceUpdate) { }
     val colors = QwinkTheme.colors
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Auto-launch installer right after download finishes if permission is granted
+    LaunchedEffect(downloadState) {
+        if (downloadState is DownloadState.Completed && installer.canInstallPackages()) {
+            installer.installApk(downloadState.file)
+        }
+    }
+
+    // Auto-launch installer when user returns from "Allow from this source" settings
+    DisposableEffect(lifecycleOwner, downloadState) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME &&
+                downloadState is DownloadState.Completed &&
+                installer.canInstallPackages()
+            ) {
+                installer.installApk(downloadState.file)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -340,43 +368,100 @@ fun UpdateScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(24.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(90.dp)
+                .size(92.dp)
                 .clip(CircleShape)
-                .background(colors.primary.copy(alpha = 0.12f))
+                .background(colors.primary.copy(alpha = 0.14f))
         ) {
-            Icon(QwinkIcons.Download, contentDescription = "Update", tint = colors.primary, modifier = Modifier.size(42.dp))
+            Icon(
+                imageVector = QwinkIcons.Download,
+                contentDescription = "Update Available",
+                tint = colors.primary,
+                modifier = Modifier.size(44.dp)
+            )
         }
+
         Spacer(Modifier.height(20.dp))
-        Text("Update Available (v${config.update.latestVersionName})", style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
-        if (config.update.releaseNotes.isNotBlank()) {
+
+        Text(
+            text = if (updateInfo.forceUpdate) "Update Required" else "Update Available",
+            style = MaterialTheme.typography.headlineMedium,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        InfoPanel(
+            rows = listOf(
+                "Installed Version" to "v${BuildConfig.VERSION_NAME}",
+                "Latest Release" to "v${updateInfo.versionName}"
+            )
+        )
+
+        if (updateInfo.releaseNotes.isNotBlank()) {
+            Spacer(Modifier.height(14.dp))
             QwinkCard {
-                Text("What's New", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                Text(
+                    text = "What's New",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.height(6.dp))
-                Text(config.update.releaseNotes, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text(
+                    text = updateInfo.releaseNotes,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
             }
-            Spacer(Modifier.height(18.dp))
         }
+
+        Spacer(Modifier.height(22.dp))
 
         when (downloadState) {
             is DownloadState.Progress -> {
+                val dlMb = downloadState.downloadedBytes / (1024.0 * 1024.0)
+                val totMb = downloadState.totalBytes / (1024.0 * 1024.0)
+                val speedKb = downloadState.bytesPerSec / 1024.0
+                val speedText = if (speedKb >= 1024.0) {
+                    String.format("%.1f MB/s", speedKb / 1024.0)
+                } else {
+                    String.format("%.0f KB/s", speedKb)
+                }
+
                 LinearProgressIndicator(
                     progress = { downloadState.percent / 100f },
                     color = colors.primary,
                     trackColor = colors.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(QwinkShapes.Pill)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(QwinkShapes.Pill)
                 )
-                Spacer(Modifier.height(8.dp))
-                Text("Downloading ${downloadState.percent}%", style = MaterialTheme.typography.labelLarge, color = colors.textSecondary)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = if (downloadState.totalBytes > 0L) {
+                        String.format("Downloading %d%% • %.1f / %.1f MB (%s)", downloadState.percent, dlMb, totMb, speedText)
+                    } else {
+                        String.format("Downloading %.1f MB (%s)", dlMb, speedText)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
             }
             is DownloadState.Completed -> {
+                val canInstall = installer.canInstallPackages()
                 AnimatedLoadingButton(
-                    text = if (installer.canInstallPackages()) "Install Now" else "Allow Install Permission",
+                    text = if (canInstall) "Install Update Now" else "Allow Install Permission",
                     icon = QwinkIcons.Download,
                     onClick = {
                         if (installer.canInstallPackages()) {
@@ -386,15 +471,33 @@ fun UpdateScreen(
                         }
                     }
                 )
+                if (!canInstall) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Enable 'Allow from this source' and return to install automatically.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
             is DownloadState.Failed -> {
-                Text(downloadState.message, style = MaterialTheme.typography.bodyMedium, color = colors.error, textAlign = TextAlign.Center)
+                Text(
+                    text = downloadState.message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.error,
+                    textAlign = TextAlign.Center
+                )
                 Spacer(Modifier.height(12.dp))
-                AnimatedLoadingButton(text = "Retry Download", onClick = onStartDownload)
+                AnimatedLoadingButton(
+                    text = "Retry Download",
+                    icon = QwinkIcons.Refresh,
+                    onClick = onStartDownload
+                )
             }
             DownloadState.Idle -> {
                 AnimatedLoadingButton(
-                    text = "Download Update",
+                    text = "Update Now",
                     icon = QwinkIcons.Download,
                     state = ButtonAnimState.IDLE,
                     onClick = onStartDownload
@@ -402,7 +505,7 @@ fun UpdateScreen(
             }
         }
 
-        if (!config.update.forceUpdate) {
+        if (!updateInfo.forceUpdate) {
             Spacer(Modifier.height(10.dp))
             TextButton(onClick = onDismissOptional) {
                 Text("Later", color = colors.textSecondary)

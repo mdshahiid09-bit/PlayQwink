@@ -10,6 +10,8 @@ import com.playqwink.free.core.security.AntiCheatManager
 import com.playqwink.free.core.update.ApkDownloader
 import com.playqwink.free.core.update.ApkInstaller
 import com.playqwink.free.core.update.DownloadState
+import com.playqwink.free.core.update.GitHubReleaseChecker
+import com.playqwink.free.core.update.ResolvedUpdateInfo
 import com.playqwink.free.data.model.AppConfigState
 import com.playqwink.free.data.model.UserAccount
 import com.playqwink.free.data.repository.ConfigRepository
@@ -31,7 +33,8 @@ data class GlobalAppState(
     val isSignedIn: Boolean = false,
     val isOffline: Boolean = false,
     val needsUpdate: Boolean = false,
-    val forceUpdate: Boolean = false
+    val forceUpdate: Boolean = false,
+    val resolvedUpdate: ResolvedUpdateInfo? = null
 )
 
 @HiltViewModel
@@ -42,6 +45,7 @@ class AppGateViewModel @Inject constructor(
     private val auth: FirebaseAuth,
     private val antiCheat: AntiCheatManager,
     private val downloader: ApkDownloader,
+    private val githubChecker: GitHubReleaseChecker,
     val installer: ApkInstaller
 ) : ViewModel() {
 
@@ -49,17 +53,42 @@ class AppGateViewModel @Inject constructor(
     val downloadState: StateFlow<DownloadState> = _downloadState.asStateFlow()
 
     private val _dismissedOptionalUpdate = MutableStateFlow(false)
+    private val _githubUpdate = MutableStateFlow<ResolvedUpdateInfo?>(null)
+
+    init {
+        checkGitHubRelease()
+    }
+
+    fun checkGitHubRelease() {
+        viewModelScope.launch {
+            val latest = githubChecker.fetchLatestRelease(BuildConfig.VERSION_NAME)
+            _githubUpdate.value = latest
+        }
+    }
 
     val appState: StateFlow<GlobalAppState> = combine(
         configRepo.observeConfig(),
         userRepo.observeCurrentUser(),
         prefs.state,
-        _dismissedOptionalUpdate,
-        antiCheat.observeOnlineStatus()
-    ) { config, user, settings, dismissed, isOnline ->
-        val updateAvailable = config.update.latestVersionCode > BuildConfig.VERSION_CODE &&
+        combine(_dismissedOptionalUpdate, antiCheat.observeOnlineStatus(), _githubUpdate) { d, o, g -> Triple(d, o, g) }
+    ) { config, user, settings, extra ->
+        val (dismissed, isOnline, ghUpdate) = extra
+
+        val rtdbUpdate = if (
+            config.update.latestVersionCode > BuildConfig.VERSION_CODE &&
             config.update.apkUrl.isNotBlank()
-        val showUpdate = updateAvailable && (config.update.forceUpdate || !dismissed)
+        ) {
+            ResolvedUpdateInfo(
+                versionName = config.update.latestVersionName,
+                apkUrl = config.update.apkUrl,
+                releaseNotes = config.update.releaseNotes,
+                forceUpdate = config.update.forceUpdate
+            )
+        } else null
+
+        val activeUpdate = rtdbUpdate ?: ghUpdate
+        val showUpdate = activeUpdate != null && (activeUpdate.forceUpdate || !dismissed)
+
         GlobalAppState(
             config = config,
             user = user,
@@ -67,7 +96,8 @@ class AppGateViewModel @Inject constructor(
             isSignedIn = auth.currentUser != null,
             isOffline = !isOnline,
             needsUpdate = showUpdate,
-            forceUpdate = config.update.forceUpdate
+            forceUpdate = activeUpdate?.forceUpdate ?: false,
+            resolvedUpdate = activeUpdate
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GlobalAppState())
 

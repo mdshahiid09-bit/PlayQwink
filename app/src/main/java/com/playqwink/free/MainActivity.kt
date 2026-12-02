@@ -140,16 +140,14 @@ class MainActivity : ComponentActivity() {
                                 onSignOut = { gateViewModel.signOut() }
                             )
                         }
-                        appState.needsUpdate -> {
+                        appState.needsUpdate && appState.resolvedUpdate != null -> {
+                            val upd = appState.resolvedUpdate!!
                             UpdateScreen(
-                                config = appState.config,
+                                updateInfo = upd,
                                 downloadState = downloadState,
                                 installer = gateViewModel.installer,
                                 onStartDownload = {
-                                    gateViewModel.startApkDownload(
-                                        appState.config.update.apkUrl,
-                                        appState.config.update.latestVersionName
-                                    )
+                                    gateViewModel.startApkDownload(upd.apkUrl, upd.versionName)
                                 },
                                 onDismissOptional = { gateViewModel.dismissOptionalUpdate() }
                             )

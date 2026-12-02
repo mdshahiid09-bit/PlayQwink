@@ -17,8 +17,14 @@ android {
         applicationId = "com.playqwink.free"
         minSdk = 33
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        val refName = System.getenv("GITHUB_REF_NAME").orEmpty()
+        val parsedVer = if (refName.startsWith("v") && refName.length > 1) refName.removePrefix("v") else "1.1.2"
+        val verParts = parsedVer.split(".").map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
+        val computedCode = (verParts.getOrElse(0) { 1 } * 10000) +
+            (verParts.getOrElse(1) { 1 } * 100) +
+            verParts.getOrElse(2) { 2 }
+        versionCode = computedCode.coerceAtLeast(1)
+        versionName = parsedVer
 
         vectorDrawables {
             useSupportLibrary = true

@@ -15,7 +15,12 @@ import javax.inject.Singleton
 
 sealed interface DownloadState {
     data object Idle : DownloadState
-    data class Progress(val percent: Int, val downloadedBytes: Long, val totalBytes: Long) : DownloadState
+    data class Progress(
+        val percent: Int,
+        val downloadedBytes: Long,
+        val totalBytes: Long,
+        val bytesPerSec: Long = 0L
+    ) : DownloadState
     data class Completed(val file: File) : DownloadState
     data class Failed(val message: String) : DownloadState
 }
@@ -31,40 +36,59 @@ class ApkDownloader @Inject constructor(
             return@flow
         }
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
-        val outFile = File(updatesDir, "PlayQwink-$versionName.apk")
+        val safeVer = versionName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val outFile = File(updatesDir, "PlayQwink-$safeVer.apk")
         if (outFile.exists()) outFile.delete()
 
-        val request = Request.Builder().url(url).build()
-        okHttpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                emit(DownloadState.Failed("Download failed (HTTP ${response.code})"))
-                return@flow
-            }
-            val body = response.body ?: run {
-                emit(DownloadState.Failed("Empty response from server"))
-                return@flow
-            }
-            val total = body.contentLength()
-            var downloaded = 0L
-            val buffer = ByteArray(8192)
-            body.byteStream().use { input ->
-                FileOutputStream(outFile).use { output ->
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read == -1) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        val pct = if (total > 0L) ((downloaded * 100L) / total).toInt().coerceIn(0, 100) else 0
-                        emit(DownloadState.Progress(pct, downloaded, total))
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", "PlayQwink-Android")
+            .build()
+
+        try {
+            okHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    emit(DownloadState.Failed("Download failed (HTTP ${response.code})"))
+                    return@flow
+                }
+                val body = response.body ?: run {
+                    emit(DownloadState.Failed("Empty response from server"))
+                    return@flow
+                }
+                val total = body.contentLength()
+                var downloaded = 0L
+                val startTime = System.currentTimeMillis()
+                var lastEmit = 0L
+                val buffer = ByteArray(16384)
+
+                body.byteStream().use { input ->
+                    FileOutputStream(outFile).use { output ->
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            val now = System.currentTimeMillis()
+                            if (now - lastEmit >= 120L || downloaded == total) {
+                                lastEmit = now
+                                val elapsedSec = ((now - startTime) / 1000.0).coerceAtLeast(0.1)
+                                val speed = (downloaded / elapsedSec).toLong()
+                                val pct = if (total > 0L) ((downloaded * 100L) / total).toInt().coerceIn(0, 100) else 0
+                                emit(DownloadState.Progress(pct, downloaded, total, speed))
+                            }
+                        }
                     }
                 }
+                if (outFile.length() < 100_000L) {
+                    outFile.delete()
+                    emit(DownloadState.Failed("Downloaded APK appears corrupted. Please retry."))
+                    return@flow
+                }
+                emit(DownloadState.Completed(outFile))
             }
-            if (outFile.length() < 100_000L) {
-                outFile.delete()
-                emit(DownloadState.Failed("Downloaded APK appears corrupted"))
-                return@flow
-            }
-            emit(DownloadState.Completed(outFile))
+        } catch (e: Exception) {
+            if (outFile.exists()) outFile.delete()
+            emit(DownloadState.Failed(e.localizedMessage ?: "Network error during download"))
         }
     }.flowOn(Dispatchers.IO)
 }
