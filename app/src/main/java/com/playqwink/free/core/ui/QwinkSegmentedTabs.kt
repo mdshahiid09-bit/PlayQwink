@@ -67,11 +67,11 @@ fun QwinkSegmentedTabs(
                     .clip(QwinkShapes.Pill)
                     .background(bg)
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 14.dp)
+                    .padding(horizontal = 6.dp)
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     color = fg,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1,

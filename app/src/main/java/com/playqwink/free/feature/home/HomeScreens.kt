@@ -150,19 +150,49 @@ fun HomeScreen(
 
                     item {
                         val user = state.user
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            StatTile(
-                                label = "Balance",
-                                value = CompactFormat.coins(user?.balance ?: 0L),
-                                icon = QwinkIcons.Coin,
-                                modifier = Modifier.weight(1f)
-                            )
-                            StatTile(
-                                label = "Today",
-                                value = CompactFormat.coins(user?.stats?.todayEarned ?: 0L),
-                                icon = QwinkIcons.QuickActions,
-                                modifier = Modifier.weight(1f)
-                            )
+                        val balance = user?.balance ?: 0L
+                        val today = user?.stats?.todayEarned ?: 0L
+                        QwinkCard(containerColor = colors.ink) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "Total Balance",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.onInk.copy(alpha = 0.7f)
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    CountUpCoinText(
+                                        targetCoins = balance,
+                                        color = colors.onInk,
+                                        formatter = { "${CompactFormat.coinsExact(it)} Coins" }
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = "≈ ${CompactFormat.inr(balance, config.economics.coinsPerInr)} INR",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = colors.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = "Today",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onInk.copy(alpha = 0.65f)
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = "+${CompactFormat.coins(today)}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.success,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -271,11 +301,11 @@ private fun QuickActionCard(
         modifier = modifier,
         onClick = if (item.enabled) item.onClick else null
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(36.dp)
                     .clip(QwinkShapes.IconTile)
                     .background(if (item.enabled) colors.primary.copy(alpha = 0.14f) else colors.outline)
             ) {
@@ -283,27 +313,26 @@ private fun QuickActionCard(
                     imageVector = item.icon,
                     contentDescription = item.title,
                     tint = if (item.enabled) colors.primary else colors.textSecondary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (item.enabled) item.subtitle else "Disabled",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = if (item.enabled) item.subtitle else "Disabled",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

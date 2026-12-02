@@ -64,7 +64,7 @@ fun QwinkTopHeader(
         Column(
             modifier = Modifier
                 .statusBarsPadding()
-                .padding(horizontal = dimens.lg, vertical = dimens.md)
+                .padding(horizontal = dimens.lg, vertical = 10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

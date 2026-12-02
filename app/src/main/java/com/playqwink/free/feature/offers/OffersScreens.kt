@@ -118,7 +118,7 @@ fun OffersScreen(
                 tabs = tabs,
                 selectedIndex = selectedTab,
                 onSelect = { selectedTab = it },
-                scrollable = true,
+                scrollable = false,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             )
 

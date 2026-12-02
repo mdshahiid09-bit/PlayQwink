@@ -76,7 +76,7 @@ class AuthRepository @Inject constructor(
             }
 
             if (isNew) {
-                val code = generateUniqueReferralCode()
+                val code = generateUniqueReferralCode(uid)
                 val account = UserAccount(
                     uid = uid,
                     profile = UserProfileInfo(
@@ -109,19 +109,23 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    private suspend fun generateUniqueReferralCode(): String {
+    private suspend fun generateUniqueReferralCode(uid: String): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-        repeat(8) {
-            val candidate = (1..7).map { chars[Random.nextInt(chars.length)] }.joinToString("")
-            val check = db.getReference("users")
-                .orderByChild("referralCode")
-                .equalTo(candidate)
-                .limitToFirst(1)
-                .get()
-                .await()
-            if (!check.exists()) return candidate
+        return try {
+            repeat(6) {
+                val candidate = (1..7).map { chars[Random.nextInt(chars.length)] }.joinToString("")
+                val check = db.getReference("users")
+                    .orderByChild("referralCode")
+                    .equalTo(candidate)
+                    .limitToFirst(1)
+                    .get()
+                    .await()
+                if (!check.exists()) return candidate
+            }
+            "QW${uid.take(5).uppercase()}"
+        } catch (_: Exception) {
+            "QW${uid.take(5).uppercase()}"
         }
-        return "QW${System.currentTimeMillis().toString().takeLast(5)}"
     }
 
     suspend fun sendPasswordResetEmail(email: String): Result<Unit> = runCatching {

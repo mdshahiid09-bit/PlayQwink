@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.playqwink.free.R
 import com.playqwink.free.core.designsystem.Motion
 import com.playqwink.free.core.designsystem.QwinkShapes
 import com.playqwink.free.core.designsystem.QwinkTheme
@@ -92,31 +93,14 @@ fun SplashScreen(
                 .alpha(alpha.value)
                 .padding(32.dp)
         ) {
-            if (config.branding.appLogoUrl.isNotBlank()) {
-                AsyncImage(
-                    model = config.branding.appLogoUrl,
-                    contentDescription = config.branding.appName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(QwinkShapes.Card)
-                )
-            } else {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(QwinkShapes.Card)
-                        .background(colors.primary)
-                ) {
-                    Icon(
-                        imageVector = QwinkIcons.Coin,
-                        contentDescription = config.branding.appName,
-                        tint = colors.onPrimary,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
-            }
+            AsyncImage(
+                model = (config.branding.appLogoUrl.takeIf { it.isNotBlank() } ?: R.mipmap.ic_launcher),
+                contentDescription = config.branding.appName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(104.dp)
+                    .clip(QwinkShapes.Card)
+            )
             Spacer(Modifier.height(20.dp))
             Text(
                 text = config.branding.appName,
