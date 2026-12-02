@@ -2,6 +2,7 @@ package com.playqwink.free.core.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,11 +32,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.playqwink.free.core.designsystem.Motion
+import com.playqwink.free.core.designsystem.QwinkShapes
 import com.playqwink.free.core.designsystem.QwinkTheme
 
 data class QwinkNavTab(
@@ -50,50 +56,80 @@ fun QwinkBottomBar(
     onSelect: (String) -> Unit
 ) {
     val colors = QwinkTheme.colors
-    val centerTab = tabs.firstOrNull { it.isCenterPrimary }
 
     Box(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Transparent)
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Surface(
             color = colors.surface,
+            shape = RoundedCornerShape(26.dp),
             shadowElevation = 12.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(top = 16.dp)
+            border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.6f)),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .height(64.dp)
-                    .padding(horizontal = 8.dp)
+                    .height(68.dp)
+                    .padding(horizontal = 6.dp)
             ) {
                 tabs.forEach { tab ->
                     val selected = tab.route == selectedRoute
+                    val scale by animateFloatAsState(
+                        targetValue = if (selected) 1.08f else 1f,
+                        animationSpec = Motion.bouncySpring(),
+                        label = "navScale"
+                    )
+
                     if (tab.isCenterPrimary) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Bottom,
+                            verticalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp)
-                                .padding(bottom = 4.dp)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                     onClick = { onSelect(tab.route) }
                                 )
                         ) {
-                            Spacer(Modifier.height(26.dp))
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .scale(scale)
+                                    .shadow(6.dp, CircleShape)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(colors.primary, colors.primaryDark)
+                                        )
+                                    )
+                                    .border(
+                                        width = if (selected) 2.dp else 0.dp,
+                                        color = if (selected) colors.ink else Color.Transparent,
+                                        shape = CircleShape
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = tab.label,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
                             Text(
                                 text = tab.label,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (selected) colors.primary else colors.textSecondary,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -101,33 +137,43 @@ fun QwinkBottomBar(
                     } else {
                         val tint by animateColorAsState(
                             targetValue = if (selected) colors.primary else colors.textSecondary,
+                            animationSpec = Motion.standardTween(),
                             label = "tabTint"
                         )
-                        val scale by animateFloatAsState(
-                            targetValue = if (selected) 1.12f else 1f,
-                            animationSpec = Motion.bouncySpring(),
-                            label = "tabScale"
+                        val pillBg by animateColorAsState(
+                            targetValue = if (selected) colors.primary.copy(alpha = 0.14f) else Color.Transparent,
+                            animationSpec = Motion.standardTween(),
+                            label = "pillBg"
                         )
+
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
                                     onClick = { onSelect(tab.route) }
                                 )
                         ) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label,
-                                tint = tint,
+                            Box(
+                                contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(23.dp)
-                                    .scale(scale)
-                            )
+                                    .width(46.dp)
+                                    .height(30.dp)
+                                    .clip(QwinkShapes.Pill)
+                                    .background(pillBg)
+                            ) {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = tab.label,
+                                    tint = tint,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .scale(scale)
+                                )
+                            }
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = tab.label,
@@ -140,38 +186,6 @@ fun QwinkBottomBar(
                         }
                     }
                 }
-            }
-        }
-
-        if (centerTab != null) {
-            val selected = centerTab.route == selectedRoute
-            val scale by animateFloatAsState(
-                targetValue = if (selected) 1.08f else 1f,
-                animationSpec = Motion.bouncySpring(),
-                label = "centerScale"
-            )
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .size(54.dp)
-                    .scale(scale)
-                    .shadow(10.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(colors.primary)
-                    .border(3.dp, colors.surface, CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { onSelect(centerTab.route) }
-                    )
-            ) {
-                Icon(
-                    imageVector = centerTab.icon,
-                    contentDescription = centerTab.label,
-                    tint = colors.onPrimary,
-                    modifier = Modifier.size(25.dp)
-                )
             }
         }
     }
